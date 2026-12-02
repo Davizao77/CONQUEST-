@@ -120,8 +120,14 @@ body.potato *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 <div id="rel"><div id="rbox"></div></div>
 <div id="modal"><div id="mbox"><div id="mtxt" style="white-space:pre-line"></div><div id="mbtn"></div></div></div>
 <script>
+window.addEventListener('error',function(e){
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;z-index:999999;background:#200;color:#fff;font:13px monospace;padding:14px;overflow:auto;white-space:pre-wrap';
+  d.textContent='ERRO NO JOGO — tire print e mande:\n\n'+(e.message||'')+'\n'+(e.filename||'')+' linha '+(e.lineno||'?')+':'+(e.colno||'?')+'\n\n'+(e.error&&e.error.stack||'');
+  document.body.appendChild(d);
+});
 const $=id=>document.getElementById(id);
-const cv=$('c');let ctx=cv.getContext('2d',{alpha:false,desynchronized:true});const MAINCTX=ctx;
+const cv=$('c');let ctx=cv.getContext('2d',{alpha:false});const MAINCTX=ctx;
 let W,H,dpr;
 /* v93: modo desempenho. 0 = normal · 1 = desempenho · 2 = mínimo */
 let GRUPAL=false;try{GRUPAL=localStorage.getItem('conquest_grupal')==='1';}catch(e){}
@@ -130,6 +136,10 @@ let PERF=0,PERF_SET=false;try{const q=localStorage.getItem('conquest_perf');if(q
 const DPRCAP=[9,1.5,1,.75];
 function resize(){dpr=Math.min(window.devicePixelRatio||1,DPRCAP[PERF]||9);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';}
 addEventListener('resize',resize);resize();
+addEventListener('orientationchange',()=>setTimeout(resize,50));
+addEventListener('load',resize);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resize();});
+setTimeout(resize,60);setTimeout(resize,250);setTimeout(resize,600);
 
 const WORLD0=108000; /* área original do mapa (tudo do jogo vive aqui) */
 const WORLD=216000; /* mapa total: o espaço novo (leste e sul) fica vazio, reservado p/ novas superpotências */
@@ -9711,11 +9721,9 @@ function vidPublish(v){
   postDone('vid','🎬',txt,'<div>🎬 Vídeo no ar até o dia <b>'+V.air.until+'</b>. Quem tem celular vai aprender <b>'+hesc(SUBN[v.k])+'</b> até o nível <b>'+v.cap+'</b>.</div>',q=>1);
 }
 
-<script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(()=>{});
   });
 }
-</script>
 </script></body></html>
